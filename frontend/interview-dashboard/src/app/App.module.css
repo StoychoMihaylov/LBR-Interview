@@ -1,0 +1,56 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: #fafafa; color: #212121; }
+
+.layout { display: flex; flex-direction: column; min-height: 100vh; }
+
+.header {
+  background: #1565c0;
+  color: #fff;
+  padding: 0.9rem 1.5rem;
+}
+.header h1 { font-size: 1.25rem; font-weight: 600; }
+
+.nav {
+  display: flex;
+  gap: 0.25rem;
+  background: #e3f2fd;
+  padding: 0.5rem 1rem;
+  border-bottom: 2px solid #90caf9;
+}
+
+.tab, .activeTab {
+  padding: 0.45rem 1rem;
+  border: none;
+  border-radius: 4px 4px 0 0;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  background: transparent;
+  color: #1565c0;
+  transition: background 0.15s;
+}
+.tab:hover { background: #bbdefb; }
+.activeTab { background: #fff; border-bottom: 2px solid #fff; margin-bottom: -2px; color: #0d47a1; }
+
+.activeBanner {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  background: #fff9c4;
+  border-bottom: 1px solid #f9a825;
+  padding: 0.5rem 1.5rem;
+  font-size: 0.8rem;
+  color: #e65100;
+}
+.activeBanner button {
+  margin-left: auto;
+  background: none;
+  border: 1px solid #e65100;
+  border-radius: 4px;
+  color: #e65100;
+  cursor: pointer;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+.main { flex: 1; max-width: 1100px; width: 100%; margin: 0 auto; padding: 0 1rem; }
