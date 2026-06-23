@@ -12,11 +12,15 @@
 
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.AppHost" Version="13.1.2" />
+    <PackageReference Include="Aspire.Hosting.MongoDB" Version="9.3.1" />
+    <PackageReference Include="Aspire.Hosting.NodeJs" Version="9.5.2" />
+    <PackageReference Include="Aspire.Hosting.RabbitMQ" Version="9.3.1" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Interview.ReadsApi\Interview.ReadsApi.csproj" />
     <ProjectReference Include="..\Interview.ContentApi\Interview.ContentApi.csproj" />
+    <ProjectReference Include="..\Interview.AnalyticsApi\Interview.AnalyticsApi.csproj" />
   </ItemGroup>
 
 </Project>

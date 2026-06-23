@@ -1,3 +1,8 @@
+using Interview.ContentApi.Application;
+using Interview.ContentApi.Application.Queries;
+using Interview.ContentApi.Infrastructure;
+using Interview.ContentApi.Infrastructure.Seed;
+using MediatR;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,35 +14,37 @@ builder.Services.AddCors(options =>
         policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
 });
 
+builder.Services.AddContentApiApplication();
+builder.Services.AddContentApiInfrastructure(builder.Configuration);
+
 var app = builder.Build();
+
+// Seed AFTER startup so RabbitMQ consumer queues in AnalyticsApi exist before events are published.
+// Without this delay the seeding events are published before AnalyticsApi's consumers
+// have created their queues and the messages are silently dropped.
+app.Lifetime.ApplicationStarted.Register(() =>
+{
+    _ = Task.Run(async () =>
+    {
+        await Task.Delay(TimeSpan.FromSeconds(2)); // small buffer after app startup
+        using var scope = app.Services.CreateScope();
+        var seeder = scope.ServiceProvider.GetRequiredService<ContentItemSeeder>();
+        await seeder.SeedAsync();
+    });
+});
+
 app.UseCors();
 app.MapDefaultEndpoints();
 app.MapOpenApi();
 app.MapScalarApiReference();
 
-app.MapGet("/api/content", () => ContentData.GetAll());
+app.MapGet("/api/content", async (IMediator mediator, CancellationToken ct) =>
+{
+    var result = await mediator.Send(new GetAllContentQuery(), ct);
+    return Results.Ok(result);
+})
+.WithName("GetAllContent")
+.WithTags("Content");
 
 app.Run();
 
-public static class ContentData
-{
-    public static IReadOnlyList<ContentRecord> GetAll() => Content;
-
-    private static readonly ContentRecord[] Content =
-    [
-        new("content-001", new DateOnly(2025, 9, 15), "Getting Started with React Hooks"),
-        new("content-002", new DateOnly(2025, 10, 1), "Understanding SQL Server Indexing"),
-        new("content-003", new DateOnly(2025, 10, 12), "Building REST APIs with ASP.NET Core"),
-        new("content-004", new DateOnly(2025, 10, 28), "CSS Grid Layout Deep Dive"),
-        new("content-005", new DateOnly(2025, 11, 5), "Authentication Best Practices"),
-        new("content-006", new DateOnly(2025, 11, 18), "Performance Tuning SQL Queries"),
-        new("content-007", new DateOnly(2025, 12, 1), "State Management in React"),
-        new("content-008", new DateOnly(2025, 12, 15), "Microservices Architecture Patterns"),
-        new("content-009", new DateOnly(2026, 1, 10), "TypeScript Advanced Types"),
-        new("content-010", new DateOnly(2026, 1, 25), "Docker for .NET Developers"),
-        new("content-011", new DateOnly(2026, 2, 8), "Unit Testing React Components"),
-        new("content-012", new DateOnly(2026, 2, 22), "Entity Framework Core Performance Tips"),
-    ];
-}
-
-public record ContentRecord(string ContentId, DateOnly ContentDate, string Title);
